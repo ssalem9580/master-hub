@@ -1,0 +1,673 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover" />
+<title>ReconHound AI — Live Preview v3</title>
+<meta name="theme-color" content="#0d1622" />
+<style>
+:root{
+  --bg:#0a111a;--panel:#101b28;--panel2:#162333;--text:#f5f1e8;--muted:#9aa9b8;
+  --line:#253447;--accent:#f3a11a;--accent2:#ffbd4a;--good:#5dc48a;--warn:#f2b84b;
+  --bad:#ef6b62;--blue:#70a8ff;--shadow:0 18px 55px rgba(0,0,0,.32);--radius:22px
+}
+*{box-sizing:border-box}
+html,body{margin:0;background:
+  radial-gradient(900px 400px at 50% -10%,rgba(243,161,26,.12),transparent 60%),
+  linear-gradient(180deg,#091019 0%,#0d1622 100%);
+  color:var(--text);font-family:Inter,ui-sans-serif,system-ui,-apple-system,Segoe UI,Roboto,Arial,sans-serif}
+body{min-height:100vh}
+button,input{font:inherit}
+button{cursor:pointer}
+.app{width:min(100%,520px);margin:0 auto;min-height:100vh;padding-bottom:96px}
+.topbar{position:sticky;top:0;z-index:20;padding:14px 16px 10px;
+  background:linear-gradient(180deg,rgba(10,17,26,.98),rgba(10,17,26,.9),rgba(10,17,26,0));
+  backdrop-filter:blur(10px)}
+.toprow{display:flex;align-items:center;justify-content:space-between;gap:12px}
+.brand{display:flex;align-items:center;gap:10px}
+.logo{width:38px;height:38px;border-radius:12px;background:linear-gradient(145deg,#f9b43e,#d78408);
+  display:grid;place-items:center;box-shadow:0 6px 18px rgba(243,161,26,.25);color:#10151b;font-weight:900}
+.brandtext b{display:block;font-size:14px}
+.brandtext span{display:block;color:var(--muted);font-size:11px;margin-top:1px}
+.demo{border:1px solid rgba(243,161,26,.4);background:rgba(243,161,26,.12);color:#ffd180;
+  border-radius:999px;padding:7px 10px;font-size:11px;font-weight:800}
+.screen{display:none;padding:8px 16px 20px}
+.screen.active{display:block}
+h1{font-size:30px;line-height:1.05;margin:14px 0 10px;letter-spacing:-.7px}
+h2{font-size:22px;line-height:1.15;margin:10px 0}
+h3{font-size:16px;margin:0 0 8px}
+p{color:var(--muted);line-height:1.55}
+.hero{padding:20px 0 4px}
+.eyebrow{color:#ffc45f;font-size:12px;font-weight:800;letter-spacing:.12em;text-transform:uppercase}
+.hero-visual{margin:18px 0 14px;border:1px solid var(--line);border-radius:28px;padding:18px;
+  background:radial-gradient(360px 170px at 20% 0%,rgba(243,161,26,.16),transparent 60%),
+  linear-gradient(160deg,#101b28 0%,#0b131e 100%);box-shadow:var(--shadow)}
+.hound{height:160px;border-radius:20px;border:1px solid #2d3b4d;display:flex;align-items:center;justify-content:center;
+  background:linear-gradient(90deg,rgba(255,255,255,.02) 1px,transparent 1px),
+  linear-gradient(rgba(255,255,255,.02) 1px,transparent 1px),#0c1520;background-size:28px 28px}
+.hound svg{width:170px;height:135px;filter:drop-shadow(0 14px 18px rgba(0,0,0,.4))}
+.tagline{font-size:13px;color:#c5d0da;margin-top:12px}
+.cta{width:100%;border:0;border-radius:16px;padding:15px 16px;font-weight:850;
+  background:linear-gradient(180deg,#ffb331,#e88c08);color:#14191e;box-shadow:0 10px 24px rgba(243,161,26,.22);margin-top:10px}
+.cta.secondary{background:#152232;color:#f5f1e8;border:1px solid #2c3a4d;box-shadow:none}
+.cta.ghost{background:transparent;color:#cfd8e2;border:1px dashed #34465e;box-shadow:none}
+.smallbtn{padding:10px 12px;border-radius:12px;border:1px solid #304055;background:#142131;color:#dbe4ee;font-weight:750}
+.card{background:linear-gradient(180deg,#111c2a,#0f1925);border:1px solid var(--line);border-radius:var(--radius);
+  padding:16px;margin:12px 0;box-shadow:0 8px 22px rgba(0,0,0,.16)}
+.card.soft{background:#0d1722}
+.grid2{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.metric{background:#0c1621;border:1px solid #25364a;border-radius:16px;padding:14px}
+.metric .label{font-size:11px;color:var(--muted);text-transform:uppercase;letter-spacing:.08em}
+.metric .value{font-size:22px;font-weight:900;margin-top:4px}
+.row{display:flex;align-items:center;justify-content:space-between;gap:14px;padding:12px 0;border-bottom:1px solid #213044}
+.row:last-child{border-bottom:0}
+.row .left{min-width:0}
+.row .title{font-weight:800;font-size:14px}
+.row .sub{color:var(--muted);font-size:12px;margin-top:3px}
+.chip{white-space:nowrap;border-radius:999px;padding:7px 9px;font-size:11px;font-weight:800;border:1px solid}
+.good{color:#82dfa7;background:rgba(93,196,138,.10);border-color:rgba(93,196,138,.32)}
+.warn{color:#ffd174;background:rgba(242,184,75,.11);border-color:rgba(242,184,75,.34)}
+.bad{color:#ff9b95;background:rgba(239,107,98,.10);border-color:rgba(239,107,98,.3)}
+.info{color:#a9c8ff;background:rgba(112,168,255,.10);border-color:rgba(112,168,255,.30)}
+label{display:block;font-size:12px;color:#c6d0dc;font-weight:800;margin:12px 0 7px}
+input[type=text],input[type=number]{width:100%;border-radius:15px;border:1px solid #32435a;background:#0c1621;color:var(--text);padding:14px;outline:none}
+input:focus{border-color:#c98920;box-shadow:0 0 0 3px rgba(243,161,26,.12)}
+.notice{border-left:3px solid var(--accent);background:#111b27;border-radius:12px;padding:12px;color:#c9d2dc;font-size:12px}
+.progresswrap{margin:10px 0 16px}
+.progressmeta{display:flex;justify-content:space-between;color:#a8b6c6;font-size:11px;margin-bottom:6px}
+.bar{height:8px;border-radius:99px;background:#182738;overflow:hidden}
+.bar>i{display:block;height:100%;background:linear-gradient(90deg,#f09a11,#ffbf4e);border-radius:99px;width:0;transition:.25s}
+.checkq{font-weight:900;font-size:16px;line-height:1.35;margin-bottom:10px}
+.condition-status{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:14px;border:1px solid #2b3b50;border-radius:17px;background:#0c1621;margin:12px 0}
+.condition-status .status-left strong{display:block;font-size:15px}
+.condition-status .status-left span{display:block;font-size:11px;color:#91a1b3;margin-top:3px}
+.status-cost{font-size:20px;font-weight:950}
+.status-good{border-color:rgba(93,196,138,.35);box-shadow:inset 0 0 0 1px rgba(93,196,138,.06)}
+.status-minor{border-color:rgba(242,184,75,.35)}
+.status-moderate{border-color:rgba(243,161,26,.50);box-shadow:inset 0 0 0 1px rgba(243,161,26,.05)}
+.status-major{border-color:rgba(239,107,98,.55);box-shadow:inset 0 0 0 1px rgba(239,107,98,.08)}
+.specifics{margin:10px 0 14px}
+.specifics-head{font-size:11px;color:#ffc45f;text-transform:uppercase;letter-spacing:.12em;font-weight:900;margin-bottom:9px}
+.specific-grid{display:grid;grid-template-columns:1fr;gap:9px}
+.specific-btn{
+  width:100%;text-align:left;display:grid;grid-template-columns:auto 1fr auto;gap:10px;align-items:start;
+  padding:12px;border-radius:15px;border:1px solid #2a3a4f;background:#0c1621;color:var(--text);
+  transition:.15s ease
+}
+.specific-btn:hover{border-color:#40556f;background:#101b28}
+.specific-btn.selected{border-color:#f3a11a;background:rgba(243,161,26,.10);box-shadow:0 0 0 2px rgba(243,161,26,.08)}
+.specific-check{
+  width:24px;height:24px;border-radius:8px;border:1px solid #43556d;display:grid;place-items:center;color:transparent;
+  background:#142131;font-weight:900;line-height:1
+}
+.specific-btn.selected .specific-check{background:#f3a11a;color:#151b21;border-color:#f3a11a}
+.specific-copy strong{display:block;font-size:13px;margin-bottom:3px}
+.specific-copy span{display:block;color:#93a3b4;font-size:11px;line-height:1.4}
+.specific-cost{text-align:right}
+.specific-cost strong{display:block;color:#ffd17a;font-size:13px}
+.specific-cost span{display:block;color:#75869a;font-size:9px;margin-top:2px;text-transform:uppercase;letter-spacing:.06em}
+.thresholds{display:grid;grid-template-columns:repeat(4,1fr);gap:5px;margin:10px 0}
+.threshold{padding:7px 4px;text-align:center;border-radius:9px;background:#152233;color:#7f8ea0;font-size:9px;border:1px solid #23344a}
+.threshold.active.goodT{color:#8de0af;border-color:#4f9670;background:rgba(93,196,138,.10)}
+.threshold.active.minorT{color:#ffdc8a;border-color:#987432;background:rgba(242,184,75,.10)}
+.threshold.active.moderateT{color:#ffc568;border-color:#aa7117;background:rgba(243,161,26,.11)}
+.threshold.active.majorT{color:#ff9e98;border-color:#9d4b46;background:rgba(239,107,98,.11)}
+details{border-top:1px solid #223146;margin-top:12px;padding-top:10px}
+summary{cursor:pointer;color:#b8c6d6;font-size:12px;font-weight:800}
+details p{font-size:12px;margin-bottom:0}
+.stepnav{display:flex;gap:8px;margin-top:14px}
+.stepnav button{flex:1}
+.price{font-size:28px;font-weight:950}
+.subtle{color:var(--muted);font-size:12px}
+.offerband{display:grid;grid-template-columns:1fr 1fr 1fr;gap:8px;margin:12px 0}
+.offer{border-radius:16px;background:#0c1621;border:1px solid #29394d;padding:12px 8px;text-align:center}
+.offer strong{display:block;font-size:18px;margin-top:4px}
+.offer em{font-style:normal;color:#9caabc;font-size:10px;text-transform:uppercase}
+.gauge{display:grid;grid-template-columns:1fr 1fr 1fr;gap:5px;margin:12px 0}
+.gauge span{height:10px;border-radius:999px;background:#243247}
+.gauge span:nth-child(1){background:#386d55}.gauge span:nth-child(2){background:#bc8426}.gauge span:nth-child(3){background:#5c2e31}
+.gauge-label{display:flex;justify-content:space-between;font-size:10px;color:#8897a8}
+.summaryhero{padding:18px;border-radius:22px;background:linear-gradient(145deg,#172535,#0c1721);border:1px solid #314257}
+.score{display:flex;align-items:end;gap:10px}
+.score .big{font-size:58px;font-weight:950;line-height:.8;color:#ffc45f}
+.score .meta{font-size:12px;color:#aab7c4;padding-bottom:3px}
+.leverage{counter-reset:lev}
+.leverage div{counter-increment:lev;display:flex;gap:10px;padding:11px 0;border-bottom:1px solid #223146}
+.leverage div:before{content:counter(lev);display:grid;place-items:center;width:24px;height:24px;border-radius:8px;background:#26374b;color:#ffd17b;font-size:11px;font-weight:900}
+.bottom{position:fixed;left:50%;bottom:0;transform:translateX(-50%);width:min(100%,520px);z-index:30;
+  background:rgba(9,16,25,.94);backdrop-filter:blur(12px);border-top:1px solid #253447;
+  padding:8px 8px max(8px,env(safe-area-inset-bottom));display:grid;grid-template-columns:repeat(5,1fr)}
+.nav{border:0;background:transparent;color:#718194;font-size:10px;padding:7px 3px;border-radius:12px}
+.nav b{display:block;font-size:17px;margin-bottom:2px}
+.nav.active{color:#ffc45f;background:rgba(243,161,26,.08)}
+.inlineactions{display:flex;gap:8px;flex-wrap:wrap}.inlineactions button{flex:1}
+.drawer{display:none;margin-top:10px}.drawer.open{display:block}
+.reset{border:0;background:transparent;color:#aeb9c5;font-size:11px;text-decoration:underline}
+.footer-note{font-size:11px;color:#7f8d9c;text-align:center;padding:14px 10px}
+.dynamic-finding{display:flex;justify-content:space-between;gap:12px;padding:12px 0;border-bottom:1px solid #213044}
+.dynamic-finding:last-child{border-bottom:0}
+.dynamic-finding .f-title{font-weight:800;font-size:13px}
+.dynamic-finding .f-meta{font-size:11px;color:#8fa0b2;margin-top:3px}
+.dynamic-finding .f-cost{font-weight:900;color:#ffd17a;white-space:nowrap}
+@media(min-width:760px){
+  body{padding:24px}.app{min-height:calc(100vh - 48px);border:1px solid #27384c;border-radius:32px;overflow:hidden;box-shadow:0 35px 80px rgba(0,0,0,.45)}
+  .bottom{bottom:24px;border:1px solid #27384c;border-radius:0 0 32px 32px}
+}
+</style>
+</head>
+<body>
+<div class="app">
+<header class="topbar">
+  <div class="toprow">
+    <div class="brand">
+      <div class="logo">RH</div>
+      <div class="brandtext"><b>ReconHound AI</b><span>Buyer condition intelligence</span></div>
+    </div>
+    <div style="display:flex;align-items:center;gap:8px">
+      <button class="reset" onclick="resetDemo()">Reset</button>
+      <span class="demo">DEMO PREVIEW</span>
+    </div>
+  </div>
+</header>
+
+<main>
+<section id="home" class="screen active">
+  <div class="hero">
+    <div class="eyebrow">Private-party buying, decoded</div>
+    <h1>Know what you're buying before you negotiate.</h1>
+    <p>History signals, condition-cost intelligence, and offer guidance in one mobile workflow.</p>
+  </div>
+  <div class="hero-visual">
+    <div class="hound">
+      <svg viewBox="0 0 220 170" role="img">
+        <defs><linearGradient id="g" x1="0" x2="1"><stop stop-color="#ffbd4a"/><stop offset="1" stop-color="#d9870c"/></linearGradient></defs>
+        <path d="M61 63c-19-7-31-22-34-39 22 1 39 11 48 27 17-9 53-9 70 1 9-15 27-25 48-25-3 17-14 31-31 38 2 8 2 19-1 30-4 17-12 32-24 43-10 9-23 14-37 14-15 0-28-5-38-14-12-11-20-26-24-43-3-12-2-23 3-32z" fill="url(#g)"/>
+        <path d="M70 57c12-16 69-16 81 1-8-25-21-38-41-38-19 0-32 12-40 37z" fill="#27333f"/>
+        <rect x="63" y="45" rx="8" width="94" height="12" fill="#101820"/>
+        <circle cx="77" cy="81" r="9" fill="#111a22"/><circle cx="143" cy="81" r="9" fill="#111a22"/>
+        <circle cx="78" cy="78" r="3" fill="#fff"/><circle cx="144" cy="78" r="3" fill="#fff"/>
+        <path d="M92 105c9-9 27-9 36 0-4 12-11 19-18 19s-14-7-18-19z" fill="#171d22"/>
+        <path d="M77 68c12-8 23-10 32-9M111 59c11-1 23 2 34 9" stroke="#151d23" stroke-width="4" stroke-linecap="round"/>
+        <circle cx="56" cy="41" r="17" fill="#253343"/><circle cx="164" cy="41" r="17" fill="#253343"/>
+        <circle cx="56" cy="41" r="11" fill="none" stroke="#7d9ab3" stroke-width="4"/><circle cx="164" cy="41" r="11" fill="none" stroke="#7d9ab3" stroke-width="4"/>
+      </svg>
+    </div>
+    <div class="tagline"><strong>Observe the symptom. ReconHound weights the cost.</strong><br>The condition rating is calculated from selected findings—not guessed by the user.</div>
+  </div>
+  <button class="cta" onclick="go('vin')">Scan VIN</button>
+  <button class="cta secondary" onclick="startDemo()">Try Demo Vehicle</button>
+  <button class="cta ghost" onclick="go('vin')">Enter VIN manually</button>
+  <p class="footer-note">Preview uses sample data and planning repair costs only.</p>
+</section>
+
+<section id="vin" class="screen">
+  <div class="eyebrow">Step 1</div><h2>Start with the VIN</h2>
+  <p>Decode the vehicle first, then let its history shape what you inspect.</p>
+  <div class="card">
+    <label>Vehicle VIN</label><input id="vinInput" type="text" maxlength="17" value="1HGCV1F58KA123456" />
+    <label>Mileage</label><input id="mileageInput" type="number" value="78420" />
+    <label>Seller asking price</label><input id="askInput" type="number" value="18900" />
+    <button class="cta" onclick="analyzeVehicle()">Analyze Vehicle</button>
+  </div>
+  <div class="notice">Production would connect to VIN decoding and vehicle-history providers. This preview intentionally uses sample history.</div>
+</section>
+
+<section id="history" class="screen">
+  <div class="eyebrow">Vehicle pre-check</div><h2>2019 Honda Accord EX-L</h2>
+  <div class="grid2">
+    <div class="metric"><div class="label">Mileage</div><div id="mileageMetric" class="value">78,420</div></div>
+    <div class="metric"><div class="label">Asking</div><div id="askMetric" class="value">$18,900</div></div>
+  </div>
+  <div class="card">
+    <h3>History signals</h3>
+    <div class="row"><div class="left"><div class="title">Oil-service consistency</div><div class="sub">Routine entries appear reasonably spaced</div></div><span class="chip good">Good</span></div>
+    <div class="row"><div class="left"><div class="title">Brake service</div><div class="sub">No recent service record visible</div></div><span class="chip warn">Due / unclear</span></div>
+    <div class="row"><div class="left"><div class="title">Transmission service</div><div class="sub">No recorded fluid service in sample data</div></div><span class="chip warn">Unverified</span></div>
+    <div class="row"><div class="left"><div class="title">Ownership</div><div class="sub">Two-owner demo history</div></div><span class="chip info">2 owners</span></div>
+  </div>
+  <div class="card"><div class="score"><div class="big">B</div><div class="meta"><strong>Owner Care Grade · 82/100</strong><br>Generally consistent maintenance, with a few important gaps to verify.</div></div></div>
+  <div class="card">
+    <h3>Pre-walk-around priorities</h3>
+    <div class="row"><div class="left"><div class="title">Check transmission engagement</div><div class="sub">History gap → verify shift quality</div></div><span class="chip warn">Priority</span></div>
+    <div class="row"><div class="left"><div class="title">Inspect front brakes</div><div class="sub">No recent service record</div></div><span class="chip warn">Priority</span></div>
+    <div class="row"><div class="left"><div class="title">Verify tire age & tread</div><div class="sub">Immediate-cost potential</div></div><span class="chip info">Check</span></div>
+  </div>
+  <div class="notice">Select only the symptoms you actually observe. ReconHound calculates the concern level from estimated cost exposure.</div>
+  <button class="cta" onclick="startWalk()">Begin Cost-Weighted Condition Check</button>
+</section>
+
+<section id="walk" class="screen">
+  <div class="eyebrow">Cost-weighted condition check</div>
+  <h2 id="walkTitle">Exterior</h2>
+  <div class="progresswrap">
+    <div class="progressmeta"><span id="walkMeta">Section 1 of 7</span><span id="progressPct">14%</span></div>
+    <div class="bar"><i id="progressBar"></i></div>
+  </div>
+  <div id="walkCard" class="card"></div>
+  <div class="inlineactions">
+    <button class="smallbtn" onclick="toast('Photo upload is demo-only')">＋ Add photo</button>
+    <button class="smallbtn" onclick="toast('Video capture is demo-only')">● Record clip</button>
+  </div>
+  <div class="stepnav">
+    <button class="cta secondary" onclick="prevWalk()">Back</button>
+    <button class="cta" onclick="nextWalk()">Continue</button>
+  </div>
+</section>
+
+<section id="findings" class="screen">
+  <div class="eyebrow">Condition findings</div><h2>Observed repair exposure</h2>
+  <div class="card">
+    <div class="grid2">
+      <div class="metric"><div class="label">Selected issues</div><div id="findingCount" class="value">0</div></div>
+      <div class="metric"><div class="label">Observed exposure</div><div id="findingTotal" class="value">$0</div></div>
+    </div>
+  </div>
+  <div id="dynamicFindings" class="card"></div>
+  <div class="notice">These are planning estimates attached to observed symptoms. One symptom can have multiple possible causes; professional diagnosis may materially change the final repair cost.</div>
+  <button class="cta" onclick="go('recon')">Build Recon Estimate</button>
+</section>
+
+<section id="recon" class="screen">
+  <div class="eyebrow">Cost impact</div><h2>Projected recon</h2>
+  <div class="card">
+    <div class="row"><div class="left"><div class="title">Observed condition exposure</div><div class="sub">From your selected condition-check items</div></div><input id="observedRecon" class="reconInput" data-cat="immediate" type="number" value="0" style="width:92px;padding:9px"/></div>
+    <div class="row"><div class="left"><div class="title">Transmission service</div><div class="sub">History-based catch-up maintenance</div></div><input class="reconInput" data-cat="immediate" type="number" value="250" style="width:92px;padding:9px"/></div>
+    <div class="row"><div class="left"><div class="title">12-mo likely needs</div><div class="sub">Maintenance projection</div></div><input class="reconInput" data-cat="future" type="number" value="850" style="width:92px;padding:9px"/></div>
+  </div>
+  <div class="grid2">
+    <div class="metric"><div class="label">Immediate</div><div id="immediateTotal" class="value">$250</div></div>
+    <div class="metric"><div class="label">12-mo needs</div><div id="futureTotal" class="value">$850</div></div>
+    <div class="metric"><div class="label">Catch-up total</div><div id="catchupTotal" class="value">$1,100</div></div>
+    <div class="metric"><div class="label">Condition rating</div><div id="overallCondition" class="value" style="font-size:17px">Looks Good</div></div>
+  </div>
+  <div class="card soft"><span class="chip info">Planning estimate</span><p class="subtle">Actual repair costs vary by cause, location, labor rate, parts, and diagnosis.</p></div>
+  <button class="cta" onclick="go('offer')">Build Offer Guidance</button>
+</section>
+
+<section id="offer" class="screen">
+  <div class="eyebrow">Negotiation guidance</div><h2>Turn condition into numbers</h2>
+  <div class="card">
+    <div class="subtle">Seller asking price</div><div id="askLarge" class="price">$18,900</div>
+    <div class="offerband">
+      <div class="offer"><em>Opening</em><strong id="openingOffer">$17,000</strong></div>
+      <div class="offer"><em>Target</em><strong id="targetOffer">$17,650</strong></div>
+      <div class="offer"><em>Max stretch</em><strong id="maxOffer">$18,200</strong></div>
+    </div>
+    <button class="smallbtn" style="width:100%" onclick="toggleMath()">Show the math</button>
+    <div id="mathDrawer" class="drawer"><p class="subtle">Demo logic uses asking price, observed repair exposure, history-based maintenance, and a negotiation cushion. Production logic would add live market-value data.</p></div>
+  </div>
+  <div class="notice">Offer guidance is a decision aid, not a market-value guarantee.</div>
+  <button class="cta" onclick="go('inspection')">Inspection Gauge</button>
+</section>
+
+<section id="inspection" class="screen">
+  <div class="eyebrow">Decision support</div><h2 id="inspectionTitle">Professional inspection: Consider</h2>
+  <div class="card">
+    <span id="inspectionChip" class="chip warn">INSPECTION RECOMMENDED</span>
+    <p id="inspectionReason">Condition selections and history uncertainty create enough exposure to justify a professional inspection.</p>
+    <div class="gauge"><span></span><span></span><span></span></div>
+    <div class="gauge-label"><span>Low concern</span><span>Inspect</span><span>High concern</span></div>
+  </div>
+  <button class="cta" onclick="go('summary')">View Buyer Summary</button>
+</section>
+
+<section id="summary" class="screen">
+  <div class="eyebrow">Buyer summary</div><h2>Your ReconHound snapshot</h2>
+  <div class="summaryhero">
+    <div class="subtle">2019 Honda Accord EX-L</div>
+    <div class="score" style="margin-top:10px"><div id="summaryScore" class="big">82</div><div class="meta"><strong id="summaryCare">Owner Care Grade B</strong><br><span id="summaryRisk">Condition-driven risk pending inspection</span></div></div>
+  </div>
+  <div class="grid2" style="margin-top:12px">
+    <div class="metric"><div class="label">Asking</div><div id="sumAsk" class="value">$18,900</div></div>
+    <div class="metric"><div class="label">Immediate recon</div><div id="sumImmediate" class="value">$250</div></div>
+    <div class="metric"><div class="label">Condition exposure</div><div id="sumObserved" class="value">$0</div></div>
+    <div class="metric"><div class="label">Target offer</div><div id="sumTarget" class="value">$17,650</div></div>
+  </div>
+  <div class="card">
+    <h3>Selected leverage points</h3>
+    <div id="summaryLeverage" class="leverage"><div><span>No condition issues selected yet.</span></div></div>
+  </div>
+  <div class="card"><div class="row"><div class="left"><div class="title">Professional inspection</div><div class="sub" id="sumInspectionReason">Driven by condition exposure + history uncertainty</div></div><span id="sumInspectionChip" class="chip warn">Recommended</span></div></div>
+  <div class="inlineactions">
+    <button class="smallbtn" onclick="toast('Demo report saved locally')">Save Report</button>
+    <button class="smallbtn" onclick="shareSummary()">Share Summary</button>
+  </div>
+  <button class="cta secondary" onclick="resetDemo()">Start New Scan</button>
+</section>
+
+<section id="garage" class="screen">
+  <div class="eyebrow">Garage</div><h2>Saved vehicles</h2>
+  <div class="card" onclick="go('summary')" style="cursor:pointer">
+    <div class="row"><div class="left"><div class="title">2019 Honda Accord EX-L</div><div class="sub">78,420 mi · current demo</div></div><span class="chip warn">Review</span></div>
+  </div>
+</section>
+
+<section id="reports" class="screen">
+  <div class="eyebrow">Reports</div><h2>Buyer reports</h2>
+  <div class="card" onclick="go('summary')" style="cursor:pointer">
+    <div class="row"><div class="left"><div class="title">Accord Buyer Summary</div><div class="sub">Cost-weighted condition report</div></div><span class="chip info">Open</span></div>
+  </div>
+</section>
+
+<section id="profile" class="screen">
+  <div class="eyebrow">Profile</div><h2>Buyer mode</h2>
+  <div class="card">
+    <div class="row"><div class="left"><div class="title">Mode</div><div class="sub">Designed for private-party buyers</div></div><span class="chip good">Buyer</span></div>
+    <div class="row"><div class="left"><div class="title">Condition engine</div><div class="sub">Observed symptoms → estimated cost → concern level</div></div><span class="chip info">Active</span></div>
+  </div>
+</section>
+</main>
+
+<nav class="bottom">
+  <button class="nav active" data-nav="home" onclick="go('home')"><b>⌂</b>Home</button>
+  <button class="nav" data-nav="vin" onclick="go('vin')"><b>⌕</b>Scan</button>
+  <button class="nav" data-nav="garage" onclick="go('garage')"><b>▣</b>Garage</button>
+  <button class="nav" data-nav="reports" onclick="go('reports')"><b>≡</b>Reports</button>
+  <button class="nav" data-nav="profile" onclick="go('profile')"><b>●</b>Profile</button>
+</nav>
+</div>
+
+<script>
+let walkIndex=0;
+const selections={};
+
+const sections=[
+{
+name:'Exterior',
+question:'What exterior issues do you actually observe?',
+why:'Visible body-condition clues can indicate cosmetic expense, previous repair, rust exposure, or the need for deeper collision inspection.',
+items:[
+{id:'panel_gaps',label:'Uneven Panel Gaps',desc:'Hood, doors, fenders, trunk, or bumpers do not align consistently.',cost:350},
+{id:'paint_mismatch',label:'Paint Mismatch',desc:'One or more panels appear noticeably different in color or metallic finish.',cost:600},
+{id:'overspray',label:'Overspray',desc:'Paint mist is visible on trim, weatherstripping, wheel wells, or door jambs.',cost:450},
+{id:'waves',label:'Body Ripples / Waves',desc:'Reflections reveal waviness that may suggest filler or prior body repair.',cost:900},
+{id:'hardware_marks',label:'Fresh Hardware / Bolt Marks',desc:'Chipped paint or wrench marks suggest panels may have been removed.',cost:500},
+{id:'rust',label:'Visible Rust / Corrosion',desc:'Rust is visible on body seams, wheel arches, rockers, or lower panels.',cost:850}
+]},
+{
+name:'Tires',
+question:'Which tire conditions do you observe?',
+why:'Tire condition creates direct replacement cost and can reveal alignment, suspension, inflation, or neglect issues.',
+items:[
+{id:'low_tread',label:'Low Tread Depth',desc:'Tread appears near replacement threshold on one or more tires.',cost:650},
+{id:'uneven_wear',label:'Uneven Tire Wear',desc:'Inside-edge, outside-edge, cupping, or feathering is visible.',cost:900},
+{id:'old_tires',label:'Old Tire Date Codes',desc:'Tires are old enough that age replacement should be considered.',cost:700},
+{id:'dry_rot',label:'Cracking / Dry Rot',desc:'Cracks are visible on sidewalls or between tread blocks.',cost:700},
+{id:'mismatch',label:'Mismatched Tires',desc:'Different brands, models, sizes, or tread patterns are installed.',cost:500},
+{id:'bulge',label:'Bulge / Sidewall Damage',desc:'A bubble, cut, impact damage, or exposed cord is visible.',cost:350}
+]},
+{
+name:'Brakes',
+question:'Which brake symptoms do you observe?',
+why:'Brake symptoms can represent routine wear or a more expensive caliper, rotor, hydraulic, or safety-related issue.',
+items:[
+{id:'brake_dust',label:'Excessive Brake Dust',desc:'One wheel has significantly heavier dust than the others.',cost:450},
+{id:'grinding',label:'Grinding',desc:'Scraping or grinding is heard while braking or while rolling.',cost:850},
+{id:'cold_lock',label:'Locking on Cold Start',desc:'A brake grabs, drags, or resists movement after the vehicle has been sitting.',cost:950},
+{id:'squeal',label:'Persistent Squealing',desc:'High-pitched brake noise persists during normal braking.',cost:450},
+{id:'pulsation',label:'Brake Pulsation',desc:'Pedal pulsation or steering-wheel shake occurs during braking.',cost:700},
+{id:'pull_braking',label:'Pulls While Braking',desc:'Vehicle pulls left or right when slowing down.',cost:850}
+]},
+{
+name:'Under Hood',
+question:'Which under-hood concerns do you observe?',
+why:'Fluid loss, degraded components, electrical corrosion, or suspicious cleanup can expose maintenance and repair costs.',
+items:[
+{id:'oil_leak',label:'Oil Leak / Seepage',desc:'Fresh oil or heavy seepage is visible around engine seams or beneath the vehicle.',cost:900},
+{id:'coolant',label:'Coolant Residue / Leak',desc:'Dried or wet coolant is visible near hoses, radiator, reservoir, or pump area.',cost:850},
+{id:'low_fluid',label:'Low / Dirty Fluids',desc:'A fluid appears low, contaminated, or overdue for service.',cost:350},
+{id:'battery_corrosion',label:'Battery Corrosion',desc:'White/green buildup or poor terminal condition is visible.',cost:250},
+{id:'hoses_belts',label:'Cracked Hoses / Belts',desc:'Rubber components appear split, glazed, frayed, swollen, or aged.',cost:450},
+{id:'fresh_clean',label:'Suspiciously Fresh Cleaning',desc:'One engine area is unusually clean compared with surrounding surfaces.',cost:400}
+]},
+{
+name:'Cold Start / Idle',
+question:'Which cold-start or idle symptoms do you observe?',
+why:'Cold operation can expose oil-pressure, timing, combustion, electrical, or engine-health issues that become less obvious when warm.',
+items:[
+{id:'rattle',label:'Prolonged Startup Rattle',desc:'Rattling continues beyond a normal brief startup sound.',cost:1200},
+{id:'knock_tick',label:'Knocking / Heavy Ticking',desc:'Deep knocking or unusually loud repetitive ticking is present.',cost:2500},
+{id:'smoke',label:'Persistent Exhaust Smoke',desc:'Blue, white, or heavy black smoke continues after startup condensation clears.',cost:1800},
+{id:'rough_idle',label:'Rough / Unstable Idle',desc:'Engine shakes, surges, stumbles, or repeatedly changes idle speed.',cost:850},
+{id:'hard_start',label:'Slow / Hard Start',desc:'Extended cranking or multiple attempts are required.',cost:700},
+{id:'warning_lights',label:'Warning Lights Stay On',desc:'Engine, oil, charging, ABS, airbag, or other warnings remain illuminated.',cost:1200}
+]},
+{
+name:'Interior / Electronics',
+question:'Which interior or electrical issues do you observe?',
+why:'Electrical failures and water intrusion can create repair costs that are difficult to estimate without diagnosis.',
+items:[
+{id:'dash_lights',label:'Abnormal Warning-Light Behavior',desc:'Required warning lights fail self-check or remain illuminated.',cost:900},
+{id:'hvac',label:'HVAC / A/C Not Working Correctly',desc:'Cooling, heating, fan speed, vent control, or temperature control is abnormal.',cost:1000},
+{id:'windows_locks',label:'Windows / Locks / Mirrors Fault',desc:'One or more power accessories fail or behave intermittently.',cost:450},
+{id:'infotainment',label:'Infotainment / Camera Fault',desc:'Screen, audio, Bluetooth, camera, or related controls malfunction.',cost:750},
+{id:'seat_functions',label:'Seat Function Fault',desc:'Power seat, heater, ventilation, or memory function does not operate correctly.',cost:550},
+{id:'water',label:'Water Intrusion / Mildew',desc:'Damp carpet, stained headliner, mildew odor, or trunk moisture is present.',cost:1400}
+]},
+{
+name:'Test Drive',
+question:'Which driving symptoms do you observe?',
+why:'A short drive can reveal transmission, suspension, wheel, bearing, alignment, braking, or drivetrain problems that are invisible while parked.',
+items:[
+{id:'shift_quality',label:'Poor Shift Quality',desc:'Delayed engagement, slipping, RPM flare, harsh shifts, or hesitation occurs.',cost:1800},
+{id:'steering_pull',label:'Steering Pull',desc:'Vehicle consistently drifts or pulls on a reasonably flat road.',cost:650},
+{id:'wheel_vibration',label:'Wheel / Vehicle Vibration',desc:'Steering wheel or seat vibrates at road speed.',cost:700},
+{id:'suspension_noise',label:'Suspension Clunk / Knock',desc:'Clunks, knocks, or repeated noises occur over bumps or turns.',cost:950},
+{id:'brake_vibration',label:'Brake Vibration',desc:'Pedal pulsation or steering shake occurs under braking.',cost:700},
+{id:'bearing_noise',label:'Drivetrain / Bearing Noise',desc:'Humming, whining, growling, or clicking changes with speed or steering.',cost:1100}
+]}
+];
+
+function money(n){return '$'+Math.round(Number(n)||0).toLocaleString()}
+function save(){
+  localStorage.setItem('reconhound-v3',JSON.stringify({walkIndex,selections}));
+}
+function load(){
+  try{
+    const x=JSON.parse(localStorage.getItem('reconhound-v3')||'{}');
+    walkIndex=x.walkIndex||0;
+    if(x.selections) Object.assign(selections,x.selections);
+  }catch(e){}
+}
+function getSelectedForSection(i){
+  const ids=selections[i]||[];
+  return sections[i].items.filter(x=>ids.includes(x.id));
+}
+function sectionTotal(i){
+  return getSelectedForSection(i).reduce((a,b)=>a+b.cost,0);
+}
+function overallTotal(){
+  return sections.reduce((sum,_,i)=>sum+sectionTotal(i),0);
+}
+function concernForCost(cost){
+  if(cost===0) return {label:'Looks Good',key:'good',desc:'No cost-weighted concerns selected'};
+  if(cost<=500) return {label:'Minor Concerns',key:'minor',desc:'Low repair exposure based on selected items'};
+  if(cost<=1500) return {label:'Moderate Concerns',key:'moderate',desc:'Meaningful repair exposure is building'};
+  return {label:'Major Concerns',key:'major',desc:'High repair exposure based on selected items'};
+}
+function go(id){
+  document.querySelectorAll('.screen').forEach(s=>s.classList.remove('active'));
+  document.getElementById(id).classList.add('active');
+  document.querySelectorAll('.nav').forEach(n=>n.classList.toggle('active',
+    n.dataset.nav===id || (['history','walk','findings','recon','offer','inspection','summary'].includes(id)&&n.dataset.nav==='vin')));
+  window.scrollTo({top:0,behavior:'smooth'});
+  if(id==='findings') renderFindings();
+  if(id==='summary') syncSummary();
+  if(id==='inspection') syncInspection();
+}
+function startDemo(){analyzeVehicle()}
+function analyzeVehicle(){
+  const miles=Number(mileageInput.value||78420);
+  const ask=Number(askInput.value||18900);
+  mileageMetric.textContent=miles.toLocaleString();
+  askMetric.textContent=money(ask);
+  askLarge.textContent=money(ask);
+  sumAsk.textContent=money(ask);
+  localStorage.setItem('reconhound-vehicle',JSON.stringify({ask,miles}));
+  updateOffers();go('history');
+}
+function startWalk(){walkIndex=0;renderWalk();go('walk')}
+function renderWalk(){
+  const s=sections[walkIndex], total=sectionTotal(walkIndex), status=concernForCost(total);
+  walkTitle.textContent=s.name;
+  walkMeta.textContent=`Section ${walkIndex+1} of ${sections.length}`;
+  const pct=Math.round(((walkIndex+1)/sections.length)*100);
+  progressPct.textContent=pct+'%';progressBar.style.width=pct+'%';
+  const selectedIds=selections[walkIndex]||[];
+  const items=s.items.map(item=>`
+    <button class="specific-btn ${selectedIds.includes(item.id)?'selected':''}" onclick="toggleItem(${walkIndex},'${item.id}')">
+      <span class="specific-check">${selectedIds.includes(item.id)?'✓':''}</span>
+      <span class="specific-copy"><strong>${item.label}</strong><span>${item.desc}</span></span>
+      <span class="specific-cost"><strong>${money(item.cost)}</strong><span>est. exposure</span></span>
+    </button>`).join('');
+  walkCard.innerHTML=`
+    <div class="checkq">${s.question}</div>
+    <div class="condition-status status-${status.key}">
+      <div class="status-left"><strong>${status.label}</strong><span>${status.desc}</span></div>
+      <div class="status-cost">${money(total)}</div>
+    </div>
+    <div class="thresholds">
+      <div class="threshold ${status.key==='good'?'active goodT':''}">Looks Good<br>$0</div>
+      <div class="threshold ${status.key==='minor'?'active minorT':''}">Minor<br>≤ $500</div>
+      <div class="threshold ${status.key==='moderate'?'active moderateT':''}">Moderate<br>$501–$1,500</div>
+      <div class="threshold ${status.key==='major'?'active majorT':''}">Major<br>&gt; $1,500</div>
+    </div>
+    <div class="specifics">
+      <div class="specifics-head">Select Every Specific You Observe</div>
+      <div class="specific-grid">${items}</div>
+    </div>
+    <details><summary>Why this matters</summary><p>${s.why}</p></details>`;
+  save();
+}
+function toggleItem(sectionIndex,itemId){
+  if(!selections[sectionIndex]) selections[sectionIndex]=[];
+  const arr=selections[sectionIndex];
+  const ix=arr.indexOf(itemId);
+  if(ix>=0) arr.splice(ix,1); else arr.push(itemId);
+  save();renderWalk();syncObservedRecon();
+}
+function nextWalk(){
+  if(walkIndex<sections.length-1){walkIndex++;renderWalk();window.scrollTo({top:0,behavior:'smooth'})}
+  else{save();syncObservedRecon();go('findings')}
+}
+function prevWalk(){if(walkIndex>0){walkIndex--;renderWalk()}else go('history')}
+function allSelectedItems(){
+  const out=[];
+  sections.forEach((s,i)=>{
+    getSelectedForSection(i).forEach(item=>out.push({...item,section:s.name}));
+  });
+  return out.sort((a,b)=>b.cost-a.cost);
+}
+function renderFindings(){
+  const list=allSelectedItems();
+  findingCount.textContent=list.length;
+  findingTotal.textContent=money(overallTotal());
+  if(!list.length){
+    dynamicFindings.innerHTML='<div style="text-align:center;padding:18px;color:#8fa0b2">No condition issues selected. Current condition rating: <strong style="color:#82dfa7">Looks Good</strong>.</div>';
+    return;
+  }
+  dynamicFindings.innerHTML=list.map(x=>`
+    <div class="dynamic-finding">
+      <div><div class="f-title">${x.label}</div><div class="f-meta">${x.section} · observed symptom</div></div>
+      <div class="f-cost">${money(x.cost)}</div>
+    </div>`).join('');
+}
+function syncObservedRecon(){
+  if(document.getElementById('observedRecon')) observedRecon.value=overallTotal();
+  calcRecon();
+}
+function calcRecon(){
+  let im=0,fu=0;
+  document.querySelectorAll('.reconInput').forEach(i=>{
+    const v=Number(i.value)||0;
+    if(i.dataset.cat==='immediate')im+=v;
+    if(i.dataset.cat==='future')fu+=v;
+  });
+  const total=im+fu;
+  immediateTotal.textContent=money(im);
+  futureTotal.textContent=money(fu);
+  catchupTotal.textContent=money(total);
+  const status=concernForCost(overallTotal());
+  overallCondition.textContent=status.label;
+  localStorage.setItem('reconhound-costs',JSON.stringify({im,fu,total,observed:overallTotal()}));
+  updateOffers();
+}
+document.querySelectorAll('.reconInput').forEach(i=>i.addEventListener('input',calcRecon));
+function updateOffers(){
+  const veh=JSON.parse(localStorage.getItem('reconhound-vehicle')||'{"ask":18900}');
+  const costs=JSON.parse(localStorage.getItem('reconhound-costs')||'{"im":250,"total":1100}');
+  const ask=Number(veh.ask)||18900, immediate=Number(costs.im)||250;
+  const target=Math.max(0,Math.round((ask-immediate*0.72)/50)*50);
+  const opening=Math.max(0,Math.round((target-650)/50)*50);
+  const max=Math.max(0,Math.round((target+550)/50)*50);
+  openingOffer.textContent=money(opening);targetOffer.textContent=money(target);maxOffer.textContent=money(max);
+  localStorage.setItem('reconhound-offers',JSON.stringify({opening,target,max}));
+}
+function toggleMath(){mathDrawer.classList.toggle('open')}
+function syncInspection(){
+  const exposure=overallTotal();
+  let title='Professional inspection: Optional', chip='LOW CONCERN', cls='good', reason='No cost-weighted condition issues were selected. History gaps may still justify a routine pre-purchase inspection.';
+  if(exposure>0 && exposure<=500){
+    title='Professional inspection: Consider';
+    chip='INSPECTION WORTH CONSIDERING';cls='warn';
+    reason='Minor observed repair exposure is present. A professional inspection can confirm whether the visible symptoms are isolated.';
+  } else if(exposure>500 && exposure<=1500){
+    title='Professional inspection: Recommended';
+    chip='INSPECTION RECOMMENDED';cls='warn';
+    reason='Moderate repair exposure plus history uncertainty creates enough risk to justify a professional inspection.';
+  } else if(exposure>1500){
+    title='Professional inspection: Strongly Recommended';
+    chip='HIGH CONCERN — INSPECT FIRST';cls='bad';
+    reason='Selected symptoms create high repair exposure. Reduce uncertainty with a professional inspection before proceeding.';
+  }
+  inspectionTitle.textContent=title;
+  inspectionChip.textContent=chip;
+  inspectionChip.className='chip '+cls;
+  inspectionReason.textContent=reason;
+}
+function syncSummary(){
+  const veh=JSON.parse(localStorage.getItem('reconhound-vehicle')||'{"ask":18900}');
+  const costs=JSON.parse(localStorage.getItem('reconhound-costs')||'{"im":250,"total":1100,"observed":0}');
+  const offers=JSON.parse(localStorage.getItem('reconhound-offers')||'{"target":17650}');
+  const exposure=overallTotal(), status=concernForCost(exposure), items=allSelectedItems();
+  sumAsk.textContent=money(veh.ask||18900);
+  sumImmediate.textContent=money(costs.im||250);
+  sumObserved.textContent=money(exposure);
+  sumTarget.textContent=money(offers.target||17650);
+  summaryRisk.textContent=status.label+' · '+money(exposure)+' observed exposure';
+  if(!items.length){
+    summaryLeverage.innerHTML='<div><span>No condition issues selected yet.</span></div>';
+  } else {
+    summaryLeverage.innerHTML=items.slice(0,3).map(x=>`<div><span>${x.label} (${money(x.cost)} estimated exposure)</span></div>`).join('');
+  }
+  let chip='Optional', cls='good', reason='Low observed condition exposure';
+  if(exposure>0&&exposure<=500){chip='Consider';cls='warn';reason='Minor cost exposure selected'}
+  else if(exposure<=1500&&exposure>500){chip='Recommended';cls='warn';reason='Moderate cost exposure selected'}
+  else if(exposure>1500){chip='Strongly Recommended';cls='bad';reason='High cost exposure selected'}
+  sumInspectionChip.textContent=chip;sumInspectionChip.className='chip '+cls;sumInspectionReason.textContent=reason;
+}
+function toast(msg){
+  const d=document.createElement('div');d.textContent=msg;
+  d.style.cssText='position:fixed;left:50%;bottom:88px;transform:translateX(-50%);background:#172535;border:1px solid #3a4d65;color:#fff;padding:11px 14px;border-radius:12px;z-index:99;font-size:12px;box-shadow:0 10px 30px rgba(0,0,0,.35)';
+  document.body.appendChild(d);setTimeout(()=>d.remove(),1800);
+}
+async function shareSummary(){
+  const exposure=overallTotal(), status=concernForCost(exposure);
+  const text=`ReconHound demo: 2019 Honda Accord EX-L · ${status.label} · Observed repair exposure ${money(exposure)}.`;
+  try{
+    if(navigator.share) await navigator.share({title:'ReconHound Buyer Summary',text});
+    else{await navigator.clipboard.writeText(text);toast('Summary copied')}
+  }catch(e){}
+}
+function resetDemo(){
+  localStorage.removeItem('reconhound-v3');localStorage.removeItem('reconhound-vehicle');
+  localStorage.removeItem('reconhound-costs');localStorage.removeItem('reconhound-offers');
+  walkIndex=0;Object.keys(selections).forEach(k=>delete selections[k]);
+  mileageInput.value=78420;askInput.value=18900;
+  document.querySelectorAll('.reconInput').forEach((i,idx)=>i.value=[0,250,850][idx]);
+  renderWalk();syncObservedRecon();go('home');toast('Demo reset');
+}
+load();renderWalk();syncObservedRecon();syncSummary();
+</script>
+</body>
+</html>
