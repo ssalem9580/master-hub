@@ -1,6 +1,6 @@
 import fs from "node:fs";
 import path from "node:path";
-import Link from "next/link";
+import { ModuleNavigation } from "@/components/ui";
 import MainHeadStatus from "./main-head-status";
 
 type ControlRecord = {
@@ -84,18 +84,18 @@ function RecordList({ title, records }: { title: string; records: ControlRecord[
   if (!records.length) return null;
 
   return (
-    <section style={{ padding: 16, border: "1px solid #283142", borderRadius: 12, background: "#10151f", display: "grid", gap: 10 }}>
+    <section style={{ padding: 16, border: "1px solid var(--line)", borderRadius: 12, background: "var(--panel)", display: "grid", gap: 10 }}>
       <div style={{ display: "flex", alignItems: "baseline", justifyContent: "space-between", gap: 12, flexWrap: "wrap" }}>
         <strong style={{ fontSize: 13 }}>{title}</strong>
-        <span style={{ fontSize: 11, color: "#7d8596" }}>{records.length} records</span>
+        <span style={{ fontSize: 11, color: "var(--muted)" }}>{records.length} records</span>
       </div>
-      <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fit,minmax(260px,1fr))", gap: 8 }}>
+      <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fit,minmax(min(100%,260px),1fr))", gap: 8 }}>
         {records.map((record) => (
-          <div key={record.file} style={{ border: "1px solid #283142", borderRadius: 9, padding: 10, background: "#0c111a", display: "grid", gridTemplateColumns: "38px 1fr", gap: 9, alignItems: "start" }}>
-            <span style={{ fontSize: 11, color: "#8c94a5", fontWeight: 800 }}>{record.id}</span>
+          <div key={record.file} style={{ border: "1px solid var(--line)", borderRadius: 9, padding: 10, background: "var(--panel2)", display: "grid", gridTemplateColumns: "38px 1fr", gap: 9, alignItems: "start" }}>
+            <span style={{ fontSize: 11, color: "var(--muted)", fontWeight: 800 }}>{record.id}</span>
             <div style={{ minWidth: 0 }}>
               <strong style={{ display: "block", fontSize: 12, lineHeight: 1.35 }}>{record.title}</strong>
-              <span style={{ display: "block", marginTop: 3, color: "#7d8596", fontSize: 10, lineHeight: 1.35, overflowWrap: "anywhere" }}>{record.file}</span>
+              <span style={{ display: "block", marginTop: 3, color: "var(--muted)", fontSize: 10, lineHeight: 1.35, overflowWrap: "anywhere" }}>{record.file}</span>
             </div>
           </div>
         ))}
@@ -128,27 +128,27 @@ export default function ProjectControlPage() {
   const supporting = records.filter((record) => record.group === "supporting");
 
   return (
-    <main style={{ minHeight: "100vh", background: "#080b12", color: "#f4f4f7", fontFamily: "Arial,sans-serif", padding: 24 }}>
+    <main className="module-page" style={{ minHeight: "100vh", background: "var(--bg)", color: "var(--text)", padding: 24 }}>
       <div style={{ maxWidth: 1180, margin: "0 auto", display: "grid", gap: 18 }}>
-        <header>
-          <div style={{ fontSize: 11, letterSpacing: ".14em", color: "#7d8596", fontWeight: 800 }}>MASTER HUB · PROJECT OPERATIONS</div>
+        <ModuleNavigation/><header>
+          <div style={{ fontSize: 11, letterSpacing: ".14em", color: "var(--muted)", fontWeight: 800 }}>MASTER HUB · PROJECT OPERATIONS</div>
           <h1 style={{ margin: "7px 0", fontSize: 30 }}>Project Control Center</h1>
-          <p style={{ margin: 0, color: "#8c94a5", maxWidth: 900, lineHeight: 1.55 }}>
+          <p style={{ margin: 0, color: "var(--muted)", maxWidth: 900, lineHeight: 1.55 }}>
             Canonical records are discovered directly from the Project Control System at build time. Current GitHub main is checked live in the browser so source, served build, and last verified production evidence are not presented as the same thing when they differ.
           </p>
         </header>
 
-        <section style={{ padding: 16, border: "1px solid #283142", borderRadius: 12, background: "#10151f", display: "grid", gap: 8 }}>
+        <section style={{ padding: 16, border: "1px solid var(--line)", borderRadius: 12, background: "var(--panel)", display: "grid", gap: 8 }}>
           <strong style={{ fontSize: 13 }}>Operating rule</strong>
-          <span style={{ fontSize: 12, color: "#aeb5c3", lineHeight: 1.55 }}>Evidence over assumption · Reality over intended state · Approval over silent change · Verification over generated output · Traceability over memory.</span>
+          <span style={{ fontSize: 12, color: "var(--muted)", lineHeight: 1.55 }}>Evidence over assumption · Reality over intended state · Approval over silent change · Verification over generated output · Traceability over memory.</span>
         </section>
 
         <MainHeadStatus servedRevision={servedRevision} lastVerifiedProductionCommit={productionCommit} />
 
-        <section style={{ padding: 16, border: "1px solid #283142", borderRadius: 12, background: "#10151f", display: "grid", gap: 12 }}>
+        <section style={{ padding: 16, border: "1px solid var(--line)", borderRadius: 12, background: "var(--panel)", display: "grid", gap: 12 }}>
           <div>
             <strong style={{ fontSize: 13 }}>Operations truth snapshot</strong>
-            <p style={{ margin: "8px 0 0", fontSize: 12, color: "#8c94a5", lineHeight: 1.55 }}>
+            <p style={{ margin: "8px 0 0", fontSize: 12, color: "var(--muted)", lineHeight: 1.55 }}>
               Served build revision {servedRevision} ({servedEnvironment}). Last verified production record: {lastVerifiedDeployment} @ {productionCommit}. Canonical snapshot date: {snapshotDate}. Repair Package defect: {repairStatus}. Scope-isolation queue: {scopeQueue}.
             </p>
           </div>
@@ -161,8 +161,8 @@ export default function ProjectControlPage() {
               ["Scope Isolation", `${scopeStatus} · ${scopeQueue}`],
               ["Security", securityStatus],
             ].map(([key, value]) => (
-              <div key={key} style={{ border: "1px solid #283142", borderRadius: 9, padding: 11, background: "#0c111a" }}>
-                <span style={{ display: "block", fontSize: 10, color: "#7d8596", letterSpacing: ".08em", fontWeight: 800 }}>{key.toUpperCase()}</span>
+              <div key={key} style={{ border: "1px solid var(--line)", borderRadius: 9, padding: 11, background: "var(--panel2)" }}>
+                <span style={{ display: "block", fontSize: 10, color: "var(--muted)", letterSpacing: ".08em", fontWeight: 800 }}>{key.toUpperCase()}</span>
                 <strong style={{ display: "block", marginTop: 5, fontSize: 13 }}>{value}</strong>
               </div>
             ))}
@@ -173,7 +173,7 @@ export default function ProjectControlPage() {
         <RecordList title="Evidence & checkpoints" records={evidence} />
         <RecordList title="Supporting evidence & plans" records={supporting} />
 
-        <Link href="/" style={{ color: "#a99eff", textDecoration: "none", fontWeight: 700 }}>← Master Hub</Link>
+
       </div>
     </main>
   );

@@ -67,10 +67,10 @@ export default function MainHeadStatus({ servedRevision, lastVerifiedProductionC
   }
 
   return (
-    <section style={{ padding: 16, border: "1px solid #283142", borderRadius: 12, background: "#10151f", display: "grid", gap: 7 }}>
-      <span style={{ fontSize: 10, color: "#7d8596", letterSpacing: ".1em", fontWeight: 800 }}>LIVE REPOSITORY CHECK</span>
+    <section style={{ padding: 16, border: "1px solid var(--line)", borderRadius: 12, background: "var(--panel)", display: "grid", gap: 7 }}>
+      <span style={{ fontSize: 10, color: "var(--muted)", letterSpacing: ".1em", fontWeight: 800 }}>LIVE REPOSITORY CHECK</span>
       <strong style={{ fontSize: 14 }}>{headline}</strong>
-      <span style={{ fontSize: 12, color: "#aeb5c3", lineHeight: 1.5 }}>{detail}</span>
+      <span style={{ fontSize: 12, color: "var(--muted)", lineHeight: 1.5 }}>{detail}</span>
     </section>
   );
 }
