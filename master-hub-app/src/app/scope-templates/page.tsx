@@ -30,14 +30,14 @@ export default function ScopeTemplatesPage() {
     }
   };
 
-  return <main style={{minHeight:"100vh",background:"#07090d",color:"#f4f6f8",display:"grid",gridTemplateRows:"auto 1fr"}}>
-    <header style={{display:"flex",alignItems:"center",justifyContent:"space-between",gap:12,padding:"12px 16px",borderBottom:"1px solid #252b35",background:"#0b0e13"}}>
+  return <main className="module-page" style={{minHeight:"100vh",background:"var(--bg)",color:"var(--text)",display:"grid",gridTemplateRows:"auto 1fr"}}>
+    <header style={{display:"flex",alignItems:"center",justifyContent:"space-between",gap:12,padding:"12px 16px",borderBottom:"1px solid var(--line)",background:"var(--panel)"}}>
       <div>
-        <div style={{fontSize:10,letterSpacing:".12em",color:"#707987",fontWeight:800}}>MASTER HUB · BILLED WORK</div>
+        <div style={{fontSize:10,letterSpacing:".12em",color:"var(--muted)",fontWeight:800}}>MASTER HUB · BILLED WORK</div>
         <strong style={{fontSize:18}}>Scope Templates</strong>
-        <div style={{fontSize:11,color:"#8b94a3",marginTop:2}}>{status}</div>
+        <div style={{fontSize:11,color:"var(--muted)",marginTop:2}}>{status}</div>
       </div>
-      <Link href="/" style={{color:"#aaa0f3",textDecoration:"none",fontWeight:800,whiteSpace:"nowrap",fontSize:12}}>← Master Hub</Link>
+      <Link href="/" style={{color:"var(--accent)",textDecoration:"none",fontWeight:800,whiteSpace:"nowrap",fontSize:12}}>← Master Hub</Link>
     </header>
     <iframe title="Master Hub Scope Templates" src="/bw-dashboard.html" onLoad={e=>installHierarchy(e.currentTarget)} style={{display:"block",width:"100%",height:"100%",minHeight:"calc(100vh - 72px)",border:0,background:"#0a0f14"}}/>
   </main>
